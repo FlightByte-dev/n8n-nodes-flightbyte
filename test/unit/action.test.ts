@@ -188,6 +188,46 @@ describe('creating a watch', () => {
 		expect(sent.at(-1)?.method).toBe('POST');
 	});
 
+	describe('when a watch exists under other airport codes', () => {
+		const watched = apiWith([listed()]);
+		const lookup =
+			(reply: ReturnType<Api>): Api =>
+			(request, index) =>
+				request.url.includes('/flights/') ? reply : watched(request, index);
+		const leg = (origin: string, destination: string) => ({
+			status: 200,
+			body: {
+				...snapshot,
+				departure: { ...snapshot.departure, airport: { iata: origin } },
+				arrival: { ...snapshot.arrival, airport: { iata: destination } },
+			},
+		});
+		const asIsl = { ...create, additionalFields: { origin: 'ATH', destination: 'ISL' } };
+
+		it('recognises the second code of an airport and bills nothing', async () => {
+			const { sent, output } = await run([asIsl], lookup(leg('ATH', 'IST')));
+			expect(sent.map(({ method }) => method)).toEqual(['GET', 'GET']);
+			expect(sent[1].qs).toEqual({ origin: 'ATH', destination: 'ISL' });
+			expect(output[0].json).toMatchObject({ id: watchId, reused: true });
+		});
+
+		it('creates a watch when it really is another leg, or the flight is not published', async () => {
+			for (const reply of [leg('ATH', 'SAW'), { status: 404 }]) {
+				expect((await run([asIsl], lookup(reply))).sent.at(-1)?.method).toBe('POST');
+			}
+		});
+
+		it('stops rather than risk a second bill when it cannot tell', async () => {
+			const sent: string[] = [];
+			const error = await failure(asIsl, (request, index) => {
+				sent.push(request.method);
+				return lookup({ status: 502 })(request, index);
+			});
+			expect(error.message).toContain('temporarily unavailable');
+			expect(sent).toEqual(['GET', 'GET']);
+		});
+	});
+
 	it('prefers a live watch, but does not pay again for a finished flight', async () => {
 		const done = listed({ id: 'sub_done', status: 'completed' });
 		const both = await run([create], apiWith([done, listed()]));

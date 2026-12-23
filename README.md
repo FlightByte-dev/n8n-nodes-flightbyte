@@ -39,7 +39,7 @@ Testing the credential reads one row of your watches. It uses one request and no
 | Resource | Operation | Uses |
 | --- | --- | --- |
 | Flight | Get, Get Timeline | 1 request |
-| Watch | **Create** | **1 watched flight or credit**, plus 1 request and at least 1 more to look for an existing watch |
+| Watch | **Create** | **1 watched flight or credit**, plus 1 request, and 1 or 2 more to look for an existing watch |
 | Watch | Get, Update, Delete, Pause, Resume, Send Test Event | 1 request |
 | Watch | Get Many | 1 request per 200 watches |
 | Watch | Get Many Events, Get Many Deliveries | 1 request, the latest 100 at most |
@@ -135,6 +135,7 @@ FlightByte and n8n are separate products with separate prices. See [FlightByte p
 
 Good to know:
 
+- Some airports have two codes, such as IST and ISL for Istanbul. Either one finds the existing watch.
 - Different metadata means a different watch. For several travellers on one flight, create one watch and keep the travellers in your own table.
 - With a **Flight ID**, only the 24-hour check applies.
 - *Create Another Watch* turns both checks off.

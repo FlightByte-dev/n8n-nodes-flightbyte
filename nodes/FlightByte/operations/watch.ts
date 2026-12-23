@@ -1,9 +1,16 @@
-import type { IDataObject, IExecuteFunctions } from 'n8n-workflow';
-import { NodeOperationError } from 'n8n-workflow';
+import type { IDataObject, IExecuteFunctions, JsonObject } from 'n8n-workflow';
+import { NodeApiError, NodeOperationError } from 'n8n-workflow';
 
 import { CREDENTIAL, LOG_LIMIT } from '../shared/constants';
-import { readFlight, readLeg, readMetadata, readWebhookUrl } from '../shared/inputs';
-import { simplifyWatch } from '../shared/simplify';
+import {
+	readFlight,
+	readLeg,
+	readMetadata,
+	readWebhookUrl,
+	type Flight,
+	type Leg,
+} from '../shared/inputs';
+import { simplifyFlight, simplifyWatch } from '../shared/simplify';
 import { apiRequest, compact, listWatches, segment } from '../shared/transport';
 import {
 	findSameWatch,
@@ -53,6 +60,36 @@ async function signingSecrets(
 	return { current, accepted: [current, previous].filter(Boolean) };
 }
 
+/**
+ * Some airports have two codes: FlightByte accepts IST and ISL for Istanbul,
+ * and names the leg of a watch by the first. Reads the leg's own codes, or
+ * gives nothing back when the flight is not published yet.
+ */
+async function canonicalLeg(
+	this: IExecuteFunctions,
+	{ carrier, flightNumber, date }: Flight,
+	leg: Leg,
+	itemIndex: number,
+): Promise<Leg | undefined> {
+	try {
+		const flight = await apiRequest.call(
+			this,
+			{
+				method: 'GET',
+				path: `/flights/${segment(carrier)}/${segment(flightNumber)}/${segment(date)}`,
+				qs: { ...leg },
+			},
+			itemIndex,
+		);
+		const { origin, destination } = simplifyFlight(flight);
+		return { origin: String(origin), destination: String(destination) };
+	} catch (error) {
+		if (error instanceof NodeApiError && error.httpCode === '404') return undefined;
+		// Anything else stops here: going on could pay for a flight that is already watched.
+		throw new NodeApiError(this.getNode(), error as JsonObject);
+	}
+}
+
 export async function create(this: IExecuteFunctions, itemIndex: number): Promise<IDataObject> {
 	const fields = this.getNodeParameter('additionalFields', itemIndex, {}) as IDataObject;
 	const secrets = await signingSecrets.call(this, itemIndex);
@@ -87,7 +124,12 @@ export async function create(this: IExecuteFunctions, itemIndex: number): Promis
 	// A flight ID cannot be compared with a listed watch, which shows airports only.
 	if (reuse && !request.leg.flightId) {
 		const watches = await listWatches.call(this, { ...request.flight }, undefined, itemIndex);
-		const same = findSameWatch(watches, request);
+		let same = findSameWatch(watches, request);
+		// The same booking has a watch under other airport codes: another leg, or another name for this one.
+		if (!same && findSameWatch(watches, { ...request, leg: {} })) {
+			const leg = await canonicalLeg.call(this, request.flight, request.leg, itemIndex);
+			if (leg) same = findSameWatch(watches, { ...request, leg });
+		}
 		if (same) return existing(same);
 	}
 
