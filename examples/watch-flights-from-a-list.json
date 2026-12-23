@@ -1,0 +1,128 @@
+{
+  "name": "Watch flights from a list with FlightByte",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Watch flights from a list\n\n1. Import and publish **Send flight alerts to Slack** first. Copy the **Production URL** of its FlightByte Trigger.\n2. In *Watch each flight*, paste it as **Webhook URL** and choose your FlightByte credential. Both workflows must use the same credential.\n3. Put your flights in *Flights*, or replace it with Google Sheets, a database or a form.\n\nEach new watch uses one watched flight or credit of your FlightByte plan. Running this again for the same flight, URL and booking returns the watch you have and costs nothing.",
+        "width": 620,
+        "height": 340
+      },
+      "id": "ee221900-c0e5-5827-a881-8d557fe4acbf",
+      "name": "Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -380
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "572029c1-933e-5104-8e43-2e4e510d317a",
+      "name": "Run once",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"flights\": [\n    {\n      \"carrier\": \"TK\",\n      \"flightNumber\": \"1848\",\n      \"date\": \"2027-03-14\",\n      \"origin\": \"ATH\",\n      \"bookingRef\": \"BK-1042\"\n    },\n    {\n      \"carrier\": \"TK\",\n      \"flightNumber\": \"1\",\n      \"date\": \"2027-03-14\",\n      \"origin\": \"IST\",\n      \"bookingRef\": \"BK-1043\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "d67405a4-b520-5a15-9de9-7f72464d4df8",
+      "name": "Flights",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "flights",
+        "options": {}
+      },
+      "id": "d3cf8d91-0a7e-5433-a305-d037f49eb4a6",
+      "name": "One item per flight",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "watch",
+        "operation": "create",
+        "carrier": "={{ $json.carrier }}",
+        "flightNumber": "={{ $json.flightNumber }}",
+        "date": "={{ $json.date }}",
+        "webhookUrl": "PASTE THE PRODUCTION URL OF FLIGHTBYTE TRIGGER",
+        "additionalFields": {
+          "origin": "={{ $json.origin }}",
+          "metadata": {
+            "entries": [
+              {
+                "key": "bookingRef",
+                "value": "={{ $json.bookingRef }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "510cb985-5996-57ee-bfda-3727a7da10ba",
+      "name": "Watch each flight",
+      "type": "@flightbyte/n8n-nodes-flightbyte.flightByte",
+      "typeVersion": 1,
+      "position": [
+        660,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Run once": {
+      "main": [
+        [
+          {
+            "node": "Flights",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Flights": {
+      "main": [
+        [
+          {
+            "node": "One item per flight",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One item per flight": {
+      "main": [
+        [
+          {
+            "node": "Watch each flight",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

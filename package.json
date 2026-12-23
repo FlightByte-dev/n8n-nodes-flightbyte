@@ -1,0 +1,69 @@
+{
+	"name": "@flightbyte/n8n-nodes-flightbyte",
+	"version": "0.1.0",
+	"description": "n8n nodes for FlightByte, the flight status API with signed webhooks: look flights up, watch them, and start workflows when a gate, time or status changes.",
+	"license": "MIT",
+	"homepage": "https://flightbyte.dev/integrations/n8n",
+	"keywords": [
+		"n8n-community-node-package",
+		"n8n",
+		"flightbyte",
+		"flight-status",
+		"flight-tracking",
+		"flights",
+		"aviation",
+		"webhooks"
+	],
+	"author": {
+		"name": "FlightByte",
+		"email": "admin@flightbyte.dev",
+		"url": "https://flightbyte.dev"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/FlightByte-dev/n8n-nodes-flightbyte.git"
+	},
+	"bugs": {
+		"url": "https://github.com/FlightByte-dev/n8n-nodes-flightbyte/issues"
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"scripts": {
+		"build": "n8n-node build",
+		"build:watch": "tsc --watch",
+		"dev": "n8n-node dev",
+		"lint": "n8n-node lint",
+		"lint:fix": "n8n-node lint --fix",
+		"test": "vitest run",
+		"test:e2e": "node test/e2e/run.mjs",
+		"release": "n8n-node release",
+		"prepublishOnly": "n8n-node prerelease"
+	},
+	"files": [
+		"dist",
+		"!dist/tsconfig.tsbuildinfo"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": true,
+		"credentials": [
+			"dist/credentials/FlightByteApi.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/FlightByte/FlightByte.node.js",
+			"dist/nodes/FlightByteTrigger/FlightByteTrigger.node.js"
+		]
+	},
+	"devDependencies": {
+		"@n8n/node-cli": "^1.7.3",
+		"eslint": "9.39.4",
+		"prettier": "3.8.3",
+		"release-it": "21.2.0",
+		"typescript": "5.9.3",
+		"vitest": "^4.0.0"
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	}
+}

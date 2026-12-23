@@ -1,0 +1,264 @@
+{
+  "name": "Send flight alerts to Slack with FlightByte",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Flight alerts\n\nOne trigger receives the changes of every flight you watch.\n\n1. Create a **FlightByte API** credential with your API key and a **Webhook Signing Secret**: a long random text you make up.\n2. Choose a Slack channel in the three Slack nodes, or replace them with Telegram, email or any other node.\n3. Publish (activate) the workflow. Open *FlightByte Trigger*, expand **Webhook URLs** and copy the **Production URL** into the Webhook URL of your watches (see **Watch flights from a list**).\n4. Use *Watch > Send Test Event* in a FlightByte node to check the connection.\n\n*Skip repeats* is needed: FlightByte sends an event again when an answer was late, with the same ID. Keep its **Retry On Fail** setting on: events that arrive at the same moment share one list of seen IDs, and without the retry some would be lost.",
+        "width": 640,
+        "height": 430
+      },
+      "id": "28fd8ec5-cdbe-5d5a-85f2-d912c68c328e",
+      "name": "Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -470
+      ]
+    },
+    {
+      "parameters": {
+        "events": [
+          "flight.updated",
+          "subscription.suspended",
+          "subscription.test"
+        ]
+      },
+      "id": "62748613-9ea4-52e7-bc6a-ea59fe262faa",
+      "name": "FlightByte Trigger",
+      "type": "@flightbyte/n8n-nodes-flightbyte.flightByteTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "4332cccd-fadf-53bb-b270-2c5fc4e9d3e1"
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $json.id }}",
+        "options": {}
+      },
+      "id": "ff3be7d3-8fd9-5545-84d2-6aef58055cc5",
+      "name": "Skip repeats",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 500
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "5f833731-b92e-5f3d-b70b-89238184b06c",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "flight.updated",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Flight changed"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "7fba87c9-a157-51e0-8dbc-b68c5745fe18",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "subscription.test",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Test event"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "43fb64ae-c491-5294-8982-3daa6e3d06d4",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "subscription.suspended",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Watch suspended"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2ca68424-5ead-5405-8ef0-ca0e3ec10a49",
+      "name": "Event type",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        440,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "text": "=*{{ $json.flight.carrier.iata }}{{ $json.flight.flightNumber }}* {{ $json.flight.departure.airport.iata }} to {{ $json.flight.arrival.airport.iata }}{{ $json.metadata?.bookingRef ? ' (' + $json.metadata.bookingRef + ')' : '' }}\n{{ $json.changes.map((change) => '• ' + change.message).join('\\n') }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "id": "c1b9f2c2-ec4b-5043-b07d-bd686e90a6cd",
+      "name": "Tell Slack about the flight",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        880,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "text": "=FlightByte reached this workflow for watch {{ $json.subscriptionId }}, and the signature is valid.",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "id": "4fa1c007-870c-577a-9c9c-965b918655b7",
+      "name": "Confirm the test event",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "text": "=FlightByte stopped watch {{ $json.subscriptionId }} ({{ $json.flightKey }}). Read its Status Reason with Watch > Get, repair the cause, then use Watch > Resume.",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "id": "950f7c24-351b-5a98-9891-65b7bdc3b41d",
+      "name": "Warn about the watch",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        880,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "FlightByte Trigger": {
+      "main": [
+        [
+          {
+            "node": "Skip repeats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip repeats": {
+      "main": [
+        [
+          {
+            "node": "Event type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Event type": {
+      "main": [
+        [
+          {
+            "node": "Tell Slack about the flight",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Confirm the test event",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Warn about the watch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
