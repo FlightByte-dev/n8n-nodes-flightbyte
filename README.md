@@ -13,10 +13,10 @@ One trigger serves any number of flights, and flights can be added at any time, 
 
 | Where n8n runs | How to install |
 | --- | --- |
-| Self-hosted | An owner or admin opens **Settings > Community nodes > Install** and enters `@flightbyte/n8n-nodes-flightbyte`. See n8n's [installation guide](https://docs.n8n.io/integrations/community-nodes/installation/). This works once the package is on npm. |
+| Self-hosted | An owner or admin opens **Settings > Community nodes > Install** and enters `@flightbyte/n8n-nodes-flightbyte`. See n8n's [installation guide](https://docs.n8n.io/integrations/community-nodes/installation/). |
 | n8n Cloud | Only after n8n has verified the package. |
 
-Publishing on npm and verification by n8n are separate steps. **This package is not verified yet.** This section will say so when that changes.
+The package is on [npm](https://www.npmjs.com/package/@flightbyte/n8n-nodes-flightbyte). Verification by n8n is a separate step. **This package is not verified yet.** This section will say so when that changes.
 
 Tested with n8n 2.50 and 3.7, in regular and queue mode. No runtime dependencies.
 

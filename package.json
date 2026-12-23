@@ -1,6 +1,6 @@
 {
 	"name": "@flightbyte/n8n-nodes-flightbyte",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "n8n nodes for FlightByte, the flight status API with signed webhooks: look flights up, watch them, and start workflows when a gate, time or status changes.",
 	"license": "MIT",
 	"homepage": "https://flightbyte.dev/integrations/n8n",
