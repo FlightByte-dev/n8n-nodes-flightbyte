@@ -53,9 +53,9 @@ Keep the tags without a `v`: the workflow listens for `0.2.0`, not `v0.2.0`.
 
 ## 4. Before you submit
 
-- [x] `npx @n8n/scan-community-package @flightbyte/n8n-nodes-flightbyte` passes (0.1.0). Run it again for the version you submit. It reads the published package, so it cannot run earlier.
+- [x] `npx @n8n/scan-community-package @flightbyte/n8n-nodes-flightbyte` passes. Run it again for the version you submit. It reads the published package, so it cannot run earlier.
 - [x] The newest version on npm shows provenance.
-- [ ] A self-hosted n8n installs it from **Settings > Community nodes**.
+- [x] A self-hosted n8n installs it from npm: 2.50.18 as it is, 3.7.4 with `N8N_UNVERIFIED_PACKAGES_ENABLED=true`.
 - [x] One real flight went through on 2026-12-23, with a real API key and a public HTTPS n8n: *Create*, *Send Test Event*, then a real change. It used one watched flight.
 - [x] The README's installation section says that the package is on npm.
 

@@ -268,7 +268,7 @@ async function start() {
 		JSON.stringify({
 			name: 'installed-nodes',
 			private: true,
-			dependencies: { '@flightbyte/n8n-nodes-flightbyte': '0.1.0' },
+			dependencies: { '@flightbyte/n8n-nodes-flightbyte': '*' },
 		}),
 	);
 	copyFileSync(join(here, 'stub.mjs'), join(work, 'stub.mjs'));

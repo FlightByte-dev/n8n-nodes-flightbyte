@@ -13,7 +13,8 @@ One trigger serves any number of flights, and flights can be added at any time, 
 
 | Where n8n runs | How to install |
 | --- | --- |
-| Self-hosted | An owner or admin opens **Settings > Community nodes > Install** and enters `@flightbyte/n8n-nodes-flightbyte`. See n8n's [installation guide](https://docs.n8n.io/integrations/community-nodes/installation/). |
+| Self-hosted, n8n 2 | An owner or admin opens **Settings > Community nodes > Install** and enters `@flightbyte/n8n-nodes-flightbyte`. See n8n's [installation guide](https://docs.n8n.io/integrations/community-nodes/installation/). |
+| Self-hosted, n8n 3 | As above, but n8n 3 blocks packages that n8n has not verified. Until this one is verified, start n8n with the environment variable `N8N_UNVERIFIED_PACKAGES_ENABLED=true`. This allows every unverified package, not only this one. |
 | n8n Cloud | Only after n8n has verified the package. |
 
 The package is on [npm](https://www.npmjs.com/package/@flightbyte/n8n-nodes-flightbyte). Verification by n8n is a separate step. **This package is not verified yet.** This section will say so when that changes.
@@ -144,6 +145,7 @@ Good to know:
 
 | What you see | Why, and what to do |
 | --- | --- |
+| *Package … is not vetted for installation* | n8n 3 blocks packages that n8n has not verified. See [Installation](#installation). |
 | *FlightByte did not accept the API key* | The key is mistyped, revoked or expired. Copy it again from [app.flightbyte.dev/keys](https://app.flightbyte.dev/keys). |
 | *No watched flights are left* (402) | Your plan, overage cap or credits are used up. The message says which one and when the count starts over. Nothing was created or billed. |
 | *The FlightByte request quota … is used up* (429) | For the minute limit, turn on **Retry On Fail** or add a **Wait** node. For the day or month limit, wait or change the plan. |
